@@ -1,0 +1,66 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # lint --base-ref needs history
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -r requirements-dev.txt ./clients/python
+      - name: Lint the catalog
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python -m event_catalog lint --base-ref "origin/${{ github.base_ref }}"
+          else
+            python -m event_catalog lint
+          fi
+      - name: Generated docs are up to date
+        run: python -m event_catalog docs --check
+      - name: Unit tests
+        run: python -m pytest -q
+
+  sql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      EVENT_CATALOG_DSN: postgresql://postgres:ci@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt "psycopg[binary]>=3.1"
+      - name: Load the catalog into Postgres (twice, to prove it is idempotent)
+        run: |
+          python -m event_catalog sql
+          python -m event_catalog sql
+      - name: Saved queries run and the row count matches the YAML files
+        run: |
+          python - <<'PY'
+          import os, pathlib, psycopg
+          with psycopg.connect(os.environ["EVENT_CATALOG_DSN"]) as c:
+              n = c.execute("select count(*) from event_def").fetchone()[0]
+              files = len(list(pathlib.Path("events").glob("*/*.yaml"))) + len(list(pathlib.Path("commands").glob("*/*.yaml")))
+              assert n == files, (n, files)
+              for q in sorted(pathlib.Path("queries").glob("*.sql")):
+                  rows = c.execute(q.read_text()).fetchall()
+                  print(q.name, len(rows), "rows")
+          PY

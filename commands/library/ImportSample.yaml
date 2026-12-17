@@ -1,0 +1,42 @@
+name: ImportSample
+kind: command
+version: 0.1.0
+status: proposed
+description: Ask the library to import and analyse an audio file.
+context: library
+owner: repo:library
+transports:
+  mqtt:
+    topic: acme/library/cmd/import-sample
+    convention: canonical
+    qos: 1
+envelope: cloudevents-v1
+latency_class: routed
+retention:
+  class: days-30
+pii_class: internal
+producers:
+- recorder
+- studio-dashboard
+consumers:
+- library
+payload_schema:
+  type: object
+  required:
+  - path
+  properties:
+    path: &id001
+      type: string
+    tags:
+      type: array
+      items: *id001
+  additionalProperties: false
+examples:
+- payload:
+    path: sessions/ses-20260115-a1/take-03.wav
+    tags:
+    - vocal
+  origin: synthetic
+source:
+  seed: manual
+  tickets: []

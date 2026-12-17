@@ -1,0 +1,46 @@
+name: MeterReading
+kind: event
+version: 1.0.0
+status: live
+description: Peak/RMS meter sample for one mixer channel, published ~10 times a second by older firmware.
+context: mixer
+owner: repo:mixer
+transports:
+  mqtt:
+    topic: studio/meters/{channel}
+    convention: legacy
+    qos: 0
+    canonical_topic: acme/mixer/evt/meter-reading
+envelope: raw
+latency_class: resident
+latency_budget_ms: 200
+retention:
+  class: ephemeral
+pii_class: none
+producers:
+- mixer-firmware
+consumers:
+- studio-dashboard
+payload_schema:
+  type: object
+  required:
+  - peak
+  - rms
+  properties:
+    peak: &id001
+      type: number
+    rms: *id001
+examples:
+- payload:
+    peak: -6.2
+    rms: -18.4
+  origin: synthetic
+source:
+  seed: live-discovery
+  tickets: []
+  evidence: found by `discover` on a 10-minute read-only capture, then documented by hand
+observed:
+  first_seen: '2026-01-15T20:00:00Z'
+  last_seen: '2026-01-15T20:10:00Z'
+  count: 5988
+  window_s: 600

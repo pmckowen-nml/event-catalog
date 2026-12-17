@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/event-catalog/meta/entry.schema.json",
+  "title": "Event catalog entry (event or command)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "kind", "version", "description", "context", "status", "transports",
+               "payload_schema", "envelope", "producers", "consumers", "latency_class",
+               "retention", "pii_class", "examples", "source", "owner"],
+  "properties": {
+    "name": {"type": "string", "pattern": "^[A-Z][A-Za-z0-9]+$",
+             "description": "PascalCase. Events are past tense (DevicePluggedIn); commands are imperative (PauseRun)."},
+    "kind": {"enum": ["event", "command"]},
+    "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+    "description": {"type": "string", "minLength": 10},
+    "context": {"type": "string", "pattern": "^[a-z][a-z0-9-]+$",
+                "description": "Bounded context slug; must equal the directory under events/ or commands/."},
+    "status": {"enum": ["proposed", "implemented", "live", "deprecated"]},
+    "undocumented": {"type": "boolean",
+                     "description": "True when the entry was created by live discovery (seen on the bus, never designed)."},
+    "transports": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "properties": {
+        "mqtt": {
+          "type": "object", "additionalProperties": false, "required": ["topic"],
+          "properties": {
+            "topic": {"type": "string", "minLength": 3,
+                      "description": "MQTT topic; `+`/`#` wildcards or {param} segments allowed."},
+            "convention": {"enum": ["canonical", "legacy"],
+                           "description": "canonical = <org>/<svc>/evt|cmd/<name-kebab> (org from catalog.yml); legacy = anything else (kept for live producers)."},
+            "canonical_topic": {"type": "string", "description": "Target topic for a legacy entry."},
+            "qos": {"enum": [0, 1, 2]},
+            "retained": {"type": "boolean"},
+            "shared_topic": {"type": "boolean",
+                             "description": "Several entries share this topic and are told apart by envelope `type`."}
+          }
+        },
+        "pubsub": {
+          "type": "object", "additionalProperties": false, "required": ["topic"],
+          "properties": {
+            "topic": {"type": "string"},
+            "via": {"enum": ["bridge-upstream", "bridge-downstream", "native"]},
+            "project": {"type": "string"}
+          }
+        },
+        "direct": {"type": "object", "description": "Real-time point-to-point path (e.g. MIDI, OSC, audio); documented here, never brokered."}
+      }
+    },
+    "payload_schema": {"type": "object", "description": "JSON Schema (draft 2020-12) for the payload (CloudEvents `data`)."},
+    "envelope": {"enum": ["cloudevents-v1", "raw"],
+                 "description": "cloudevents-v1 = meta/envelope.schema.json wraps the payload; raw = the payload IS the message (legacy/device topics)."},
+    "producers": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "consumers": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "latency_class": {"enum": ["resident", "routed", "inline", "direct"],
+                      "description": "How the event is handled: resident = always-on service (budget under ~2 s or more than ~1 event/s); routed = an on-demand task launched by the router (the default); inline = trivial logic inside the router; direct = real-time path, never brokered."},
+    "latency_budget_ms": {"type": "integer", "minimum": 0},
+    "retention": {"type": "object", "additionalProperties": false, "required": ["class"],
+                  "properties": {"class": {"enum": ["ephemeral", "days-30", "days-365", "forever", "retained-state"]},
+                                 "note": {"type": "string"}}},
+    "pii_class": {"enum": ["none", "internal", "personal", "sensitive"],
+                  "description": "none = no personal data; internal = hostnames/ids/paths; personal = names, locations, health, speech; sensitive = secrets/financial/credentials (must go by reference)."},
+    "examples": {"type": "array", "minItems": 1,
+                 "items": {"type": "object", "required": ["payload"], "additionalProperties": false,
+                           "properties": {"payload": {}, "origin": {"enum": ["synthetic", "observed-redacted"]},
+                                          "observed_at": {"type": "string"}}}},
+    "source": {"type": "object", "additionalProperties": false,
+               "properties": {"tickets": {"type": "array", "items": {"type": "string"}, "description": "Issue or design-doc references."},
+                              "seed": {"enum": ["manual", "design-doc", "service-convention", "live-discovery"]},
+                              "evidence": {"type": "string"}}},
+    "owner": {"type": "string", "minLength": 2, "description": "Owning repo or team (repo:<name>)."},
+    "observed": {"type": "object", "description": "Filled by discovery: first_seen, last_seen, count, window_s.",
+                 "properties": {"first_seen": {"type": "string"}, "last_seen": {"type": "string"},
+                                "count": {"type": "integer"}, "window_s": {"type": "integer"}}},
+    "deprecated_by": {"type": "string"}
+  }
+}

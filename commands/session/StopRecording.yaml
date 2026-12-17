@@ -1,0 +1,40 @@
+name: StopRecording
+kind: command
+version: 1.0.0
+status: implemented
+description: Ask the recorder to stop the current take.
+context: session
+owner: repo:recorder
+transports:
+  mqtt:
+    topic: acme/recorder/cmd/stop-recording
+    convention: canonical
+    qos: 1
+envelope: cloudevents-v1
+latency_class: resident
+latency_budget_ms: 300
+retention:
+  class: days-30
+pii_class: none
+producers:
+- control-surface
+- studio-dashboard
+consumers:
+- recorder
+payload_schema:
+  type: object
+  required:
+  - session_id
+  properties:
+    session_id:
+      type: string
+      pattern: ^ses-[0-9]{8}-[a-z0-9]+$
+  additionalProperties: false
+examples:
+- payload:
+    session_id: ses-20260115-a1
+  origin: synthetic
+source:
+  seed: manual
+  tickets:
+  - DESIGN-002

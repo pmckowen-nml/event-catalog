@@ -1,0 +1,7 @@
+2026-01-15T20:00:00+0000	0	studio/meters/1	{"peak": -6.2, "rms": -18.4}
+2026-01-15T20:00:00+0000	0	studio/meters/2	{"peak": -9.0, "rms": -21.1}
+2026-01-15T20:00:01+0000	0	acme/recorder/evt/recording-started	{"specversion":"1.0","id":"0c4e9a1b7f2d","source":"acme://recorder@studio-pc","type":"acme.session.RecordingStarted","time":"2026-01-15T20:00:01Z","schema_version":"1.0.0","data":{"session_id":"ses-20260115-a1","take":3,"tracks":8,"started_at":"2026-01-15T20:00:01Z"}}
+2026-01-15T20:00:02+0000	1	lights/desk-lamp/state	{"on": true, "brightness": 180, "ip": "172.16.0.42"}
+2026-01-15T20:00:02+0000	1	lights/ceiling/state	{"on": false, "brightness": 0, "ip": "172.16.0.43"}
+2026-01-15T20:00:03+0000	0	studio/meters/1	{"peak": -5.8, "rms": -17.9}
+2026-01-15T20:00:04+0000	1	lights/hallway/state	{"on": true, "brightness": 90, "ip": "172.16.0.44"}

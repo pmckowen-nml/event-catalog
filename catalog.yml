@@ -1,0 +1,9 @@
+# Catalog-wide settings. `org` is the first segment of every canonical topic
+# (<org>/<svc>/evt|cmd/<name>) and of every CloudEvents type (<org>.<context>.<Name>).
+org: acme
+title: Acme Studio event catalog
+servers:
+  local:
+    host: localhost:1883
+    protocol: mqtt
+    description: Local Mosquitto broker used for development

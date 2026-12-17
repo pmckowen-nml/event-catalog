@@ -1,0 +1,45 @@
+name: TakeExported
+kind: event
+version: 1.2.0
+status: deprecated
+description: Older event for a take written to disk. Replaced by TakeSaved, which carries a checksum.
+context: session
+owner: repo:recorder
+transports:
+  mqtt:
+    topic: acme/recorder/evt/take-exported
+    convention: canonical
+    qos: 1
+envelope: cloudevents-v1
+latency_class: routed
+retention:
+  class: days-30
+pii_class: internal
+producers:
+- recorder
+consumers: []
+payload_schema:
+  type: object
+  required:
+  - session_id
+  - take
+  - path
+  properties:
+    session_id:
+      type: string
+      pattern: ^ses-[0-9]{8}-[a-z0-9]+$
+    take:
+      type: integer
+    path:
+      type: string
+  additionalProperties: false
+examples:
+- payload:
+    session_id: ses-20260115-a1
+    take: 3
+    path: sessions/ses-20260115-a1/take-03.wav
+  origin: synthetic
+source:
+  seed: manual
+  tickets: []
+deprecated_by: TakeSaved

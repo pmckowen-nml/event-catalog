@@ -1,0 +1,47 @@
+name: SetInterfaceLevel
+kind: command
+version: 1.0.0
+status: implemented
+description: Set one channel's level on the audio interface; the mixer answers with InterfaceLevelChanged.
+context: mixer
+owner: repo:mixer
+transports:
+  mqtt:
+    topic: acme/mixer/cmd/set-interface-level
+    convention: canonical
+    qos: 1
+envelope: cloudevents-v1
+latency_class: inline
+retention:
+  class: days-30
+pii_class: none
+producers:
+- level-reconciler
+- studio-dashboard
+consumers:
+- mixer
+payload_schema:
+  type: object
+  required:
+  - interface
+  - channel
+  - level_db
+  properties:
+    interface:
+      type: string
+    channel:
+      type: integer
+      minimum: 1
+    level_db:
+      type: number
+      maximum: 12
+  additionalProperties: false
+examples:
+- payload:
+    interface: scarlett-18i20
+    channel: 1
+    level_db: -12.0
+  origin: synthetic
+source:
+  seed: manual
+  tickets: []

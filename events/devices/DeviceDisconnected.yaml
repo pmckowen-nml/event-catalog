@@ -1,0 +1,51 @@
+name: DeviceDisconnected
+kind: event
+version: 1.0.0
+status: live
+description: A previously connected device went away (unplugged, powered off or crashed).
+context: devices
+owner: repo:device-hub
+transports:
+  mqtt:
+    topic: acme/device-hub/evt/presence
+    convention: canonical
+    qos: 1
+    shared_topic: true
+envelope: cloudevents-v1
+latency_class: resident
+latency_budget_ms: 1000
+retention:
+  class: days-30
+pii_class: internal
+producers:
+- device-hub
+consumers:
+- recorder
+- studio-dashboard
+payload_schema:
+  type: object
+  required:
+  - device_id
+  - at
+  properties:
+    device_id:
+      type: string
+    reason:
+      enum:
+      - unplugged
+      - powered-off
+      - error
+    at:
+      type: string
+      format: date-time
+  additionalProperties: false
+examples:
+- payload:
+    device_id: scarlett-18i20
+    reason: unplugged
+    at: '2026-01-15T20:30:00Z'
+  origin: synthetic
+source:
+  seed: manual
+  tickets:
+  - DESIGN-001

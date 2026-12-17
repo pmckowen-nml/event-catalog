@@ -1,0 +1,1163 @@
+{
+ "catalog": "Acme Studio event catalog",
+ "count": 17,
+ "entries": [
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.library.ImportSample",
+   "consumers": [
+    "library"
+   ],
+   "context": "library",
+   "description": "Ask the library to import and analyse an audio file.",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "path": "sessions/ses-20260115-a1/take-03.wav",
+     "tags": [
+      "vocal"
+     ]
+    }
+   ],
+   "key": "command:library.ImportSample",
+   "kind": "command",
+   "latency_budget_ms": null,
+   "latency_class": "routed",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/library/cmd/import-sample",
+   "name": "ImportSample",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:library",
+   "path": "commands/library/ImportSample.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "type": "object"
+   },
+   "pii_class": "internal",
+   "producers": [
+    "recorder",
+    "studio-dashboard"
+   ],
+   "pubsub_topic": null,
+   "retention_class": "days-30",
+   "seed": "manual",
+   "shared_topic": false,
+   "status": "proposed",
+   "tickets": "",
+   "transports": "mqtt",
+   "undocumented": false,
+   "version": "0.1.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.mixer.SetInterfaceLevel",
+   "consumers": [
+    "mixer"
+   ],
+   "context": "mixer",
+   "description": "Set one channel's level on the audio interface; the mixer answers with InterfaceLevelChanged.",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "channel": 1,
+     "interface": "scarlett-18i20",
+     "level_db": -12.0
+    }
+   ],
+   "key": "command:mixer.SetInterfaceLevel",
+   "kind": "command",
+   "latency_budget_ms": null,
+   "latency_class": "inline",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/mixer/cmd/set-interface-level",
+   "name": "SetInterfaceLevel",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:mixer",
+   "path": "commands/mixer/SetInterfaceLevel.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "channel": {
+      "minimum": 1,
+      "type": "integer"
+     },
+     "interface": {
+      "type": "string"
+     },
+     "level_db": {
+      "maximum": 12,
+      "type": "number"
+     }
+    },
+    "required": [
+     "interface",
+     "channel",
+     "level_db"
+    ],
+    "type": "object"
+   },
+   "pii_class": "none",
+   "producers": [
+    "level-reconciler",
+    "studio-dashboard"
+   ],
+   "pubsub_topic": null,
+   "retention_class": "days-30",
+   "seed": "manual",
+   "shared_topic": false,
+   "status": "implemented",
+   "tickets": "",
+   "transports": "mqtt",
+   "undocumented": false,
+   "version": "1.0.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.session.StartRecording",
+   "consumers": [
+    "recorder"
+   ],
+   "context": "session",
+   "description": "Ask the recorder to arm tracks and start a new take.",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "count_in_bars": 1,
+     "session_id": "ses-20260115-a1",
+     "tracks": [
+      1,
+      2,
+      3
+     ]
+    }
+   ],
+   "key": "command:session.StartRecording",
+   "kind": "command",
+   "latency_budget_ms": 300,
+   "latency_class": "resident",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/recorder/cmd/start-recording",
+   "name": "StartRecording",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:recorder",
+   "path": "commands/session/StartRecording.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "count_in_bars": {
+      "maximum": 4,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "session_id": {
+      "pattern": "^ses-[0-9]{8}-[a-z0-9]+$",
+      "type": "string"
+     },
+     "tracks": {
+      "items": {
+       "minimum": 1,
+       "type": "integer"
+      },
+      "minItems": 1,
+      "type": "array"
+     }
+    },
+    "required": [
+     "session_id",
+     "tracks"
+    ],
+    "type": "object"
+   },
+   "pii_class": "none",
+   "producers": [
+    "control-surface",
+    "studio-dashboard"
+   ],
+   "pubsub_topic": null,
+   "retention_class": "days-30",
+   "seed": "manual",
+   "shared_topic": false,
+   "status": "implemented",
+   "tickets": "DESIGN-002",
+   "transports": "mqtt",
+   "undocumented": false,
+   "version": "1.0.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.session.StopRecording",
+   "consumers": [
+    "recorder"
+   ],
+   "context": "session",
+   "description": "Ask the recorder to stop the current take.",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "session_id": "ses-20260115-a1"
+    }
+   ],
+   "key": "command:session.StopRecording",
+   "kind": "command",
+   "latency_budget_ms": 300,
+   "latency_class": "resident",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/recorder/cmd/stop-recording",
+   "name": "StopRecording",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:recorder",
+   "path": "commands/session/StopRecording.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "session_id": {
+      "pattern": "^ses-[0-9]{8}-[a-z0-9]+$",
+      "type": "string"
+     }
+    },
+    "required": [
+     "session_id"
+    ],
+    "type": "object"
+   },
+   "pii_class": "none",
+   "producers": [
+    "control-surface",
+    "studio-dashboard"
+   ],
+   "pubsub_topic": null,
+   "retention_class": "days-30",
+   "seed": "manual",
+   "shared_topic": false,
+   "status": "implemented",
+   "tickets": "DESIGN-002",
+   "transports": "mqtt",
+   "undocumented": false,
+   "version": "1.0.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.devices.DeviceConnected",
+   "consumers": [
+    "recorder",
+    "studio-dashboard"
+   ],
+   "context": "devices",
+   "description": "A USB or network audio/MIDI device appeared on the studio PC.",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "at": "2026-01-15T20:30:00Z",
+     "device_id": "scarlett-18i20",
+     "kind": "audio-interface",
+     "port": "usb-3-2",
+     "vendor": "Focusrite"
+    }
+   ],
+   "key": "event:devices.DeviceConnected",
+   "kind": "event",
+   "latency_budget_ms": 1000,
+   "latency_class": "resident",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/device-hub/evt/presence",
+   "name": "DeviceConnected",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:device-hub",
+   "path": "events/devices/DeviceConnected.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "at": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "device_id": {
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "audio-interface",
+       "midi-controller",
+       "sampler",
+       "camera"
+      ]
+     },
+     "port": {
+      "type": "string"
+     },
+     "vendor": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "device_id",
+     "kind",
+     "port",
+     "at"
+    ],
+    "type": "object"
+   },
+   "pii_class": "internal",
+   "producers": [
+    "device-hub"
+   ],
+   "pubsub_topic": null,
+   "retention_class": "days-30",
+   "seed": "manual",
+   "shared_topic": true,
+   "status": "live",
+   "tickets": "DESIGN-001",
+   "transports": "mqtt",
+   "undocumented": false,
+   "version": "1.0.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.devices.DeviceDisconnected",
+   "consumers": [
+    "recorder",
+    "studio-dashboard"
+   ],
+   "context": "devices",
+   "description": "A previously connected device went away (unplugged, powered off or crashed).",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "at": "2026-01-15T20:30:00Z",
+     "device_id": "scarlett-18i20",
+     "reason": "unplugged"
+    }
+   ],
+   "key": "event:devices.DeviceDisconnected",
+   "kind": "event",
+   "latency_budget_ms": 1000,
+   "latency_class": "resident",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/device-hub/evt/presence",
+   "name": "DeviceDisconnected",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:device-hub",
+   "path": "events/devices/DeviceDisconnected.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "at": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "device_id": {
+      "type": "string"
+     },
+     "reason": {
+      "enum": [
+       "unplugged",
+       "powered-off",
+       "error"
+      ]
+     }
+    },
+    "required": [
+     "device_id",
+     "at"
+    ],
+    "type": "object"
+   },
+   "pii_class": "internal",
+   "producers": [
+    "device-hub"
+   ],
+   "pubsub_topic": null,
+   "retention_class": "days-30",
+   "seed": "manual",
+   "shared_topic": true,
+   "status": "live",
+   "tickets": "DESIGN-001",
+   "transports": "mqtt",
+   "undocumented": false,
+   "version": "1.0.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.library.SampleImported",
+   "consumers": [
+    "search-index",
+    "studio-dashboard"
+   ],
+   "context": "library",
+   "description": "A new audio sample entered the library, with its analysed tempo and key.",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "bpm": 92,
+     "duration_s": 2.4,
+     "musical_key": "Cm",
+     "sample_id": "smp-8812",
+     "tags": [
+      "drums",
+      "break"
+     ]
+    }
+   ],
+   "key": "event:library.SampleImported",
+   "kind": "event",
+   "latency_budget_ms": null,
+   "latency_class": "routed",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/library/evt/sample-imported",
+   "name": "SampleImported",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:library",
+   "path": "events/library/SampleImported.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "bpm": {
+      "type": "number"
+     },
+     "duration_s": {
+      "minimum": 0,
+      "type": "number"
+     },
+     "musical_key": {
+      "pattern": "^[A-G](#|b)?m?$",
+      "type": "string"
+     },
+     "sample_id": {
+      "type": "string"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "sample_id",
+     "duration_s",
+     "tags"
+    ],
+    "type": "object"
+   },
+   "pii_class": "none",
+   "producers": [
+    "library"
+   ],
+   "pubsub_topic": "acme-library-evt",
+   "retention_class": "forever",
+   "seed": "manual",
+   "shared_topic": false,
+   "status": "live",
+   "tickets": "",
+   "transports": "mqtt,pubsub",
+   "undocumented": false,
+   "version": "1.0.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.library.SampleTagged",
+   "consumers": [
+    "search-index"
+   ],
+   "context": "library",
+   "description": "Tags were added to or removed from a library sample.",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "added": [
+      "vinyl"
+     ],
+     "removed": [],
+     "sample_id": "smp-8812"
+    }
+   ],
+   "key": "event:library.SampleTagged",
+   "kind": "event",
+   "latency_budget_ms": null,
+   "latency_class": "routed",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/library/evt/sample-tagged",
+   "name": "SampleTagged",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:library",
+   "path": "events/library/SampleTagged.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "added": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "removed": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "sample_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "sample_id",
+     "added",
+     "removed"
+    ],
+    "type": "object"
+   },
+   "pii_class": "none",
+   "producers": [
+    "library"
+   ],
+   "pubsub_topic": null,
+   "retention_class": "days-365",
+   "seed": "manual",
+   "shared_topic": false,
+   "status": "implemented",
+   "tickets": "",
+   "transports": "mqtt",
+   "undocumented": false,
+   "version": "1.0.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.mixer.InterfaceLevelChanged",
+   "consumers": [
+    "studio-dashboard",
+    "level-reconciler"
+   ],
+   "context": "mixer",
+   "description": "An input or output level on the audio interface changed (software write or reconciler).",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "channel": 1,
+     "interface": "scarlett-18i20",
+     "level_db": -12.0,
+     "set_by": "reconciler"
+    }
+   ],
+   "key": "event:mixer.InterfaceLevelChanged",
+   "kind": "event",
+   "latency_budget_ms": 500,
+   "latency_class": "resident",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/mixer/evt/interface-level-changed",
+   "name": "InterfaceLevelChanged",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:mixer",
+   "path": "events/mixer/InterfaceLevelChanged.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "channel": {
+      "minimum": 1,
+      "type": "integer"
+     },
+     "interface": {
+      "type": "string"
+     },
+     "level_db": {
+      "maximum": 12,
+      "type": "number"
+     },
+     "set_by": {
+      "enum": [
+       "user",
+       "reconciler",
+       "automation"
+      ]
+     }
+    },
+    "required": [
+     "interface",
+     "channel",
+     "level_db"
+    ],
+    "type": "object"
+   },
+   "pii_class": "none",
+   "producers": [
+    "mixer"
+   ],
+   "pubsub_topic": null,
+   "retention_class": "retained-state",
+   "seed": "manual",
+   "shared_topic": false,
+   "status": "implemented",
+   "tickets": "",
+   "transports": "mqtt",
+   "undocumented": false,
+   "version": "1.0.0"
+  },
+  {
+   "canonical_topic": "acme/mixer/evt/meter-reading",
+   "ce_type": "acme.mixer.MeterReading",
+   "consumers": [
+    "studio-dashboard"
+   ],
+   "context": "mixer",
+   "description": "Peak/RMS meter sample for one mixer channel, published ~10 times a second by older firmware.",
+   "envelope": "raw",
+   "examples": [
+    {
+     "peak": -6.2,
+     "rms": -18.4
+    }
+   ],
+   "key": "event:mixer.MeterReading",
+   "kind": "event",
+   "latency_budget_ms": 200,
+   "latency_class": "resident",
+   "mqtt_convention": "legacy",
+   "mqtt_topic": "studio/meters/{channel}",
+   "name": "MeterReading",
+   "observed_count": 5988,
+   "observed_last_seen": "2026-01-15T20:10:00Z",
+   "owner": "repo:mixer",
+   "path": "events/mixer/MeterReading.yaml",
+   "payload_schema": {
+    "properties": {
+     "peak": {
+      "type": "number"
+     },
+     "rms": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "peak",
+     "rms"
+    ],
+    "type": "object"
+   },
+   "pii_class": "none",
+   "producers": [
+    "mixer-firmware"
+   ],
+   "pubsub_topic": null,
+   "retention_class": "ephemeral",
+   "seed": "live-discovery",
+   "shared_topic": false,
+   "status": "live",
+   "tickets": "",
+   "transports": "mqtt",
+   "undocumented": false,
+   "version": "1.0.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.sequencer.PadTriggered",
+   "consumers": [
+    "lighting"
+   ],
+   "context": "sequencer",
+   "description": "A drum pad fired on a sampler. The note travels over MIDI; the bus gets a copy for logging and visuals.",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "bank": "D",
+     "device_id": "sampler-1",
+     "note": 72,
+     "velocity": 110
+    }
+   ],
+   "key": "event:sequencer.PadTriggered",
+   "kind": "event",
+   "latency_budget_ms": 5,
+   "latency_class": "direct",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/sequencer/evt/pad-triggered",
+   "name": "PadTriggered",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:sequencer",
+   "path": "events/sequencer/PadTriggered.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "bank": {
+      "pattern": "^[A-J]$",
+      "type": "string"
+     },
+     "device_id": {
+      "type": "string"
+     },
+     "note": {
+      "maximum": 127,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "velocity": {
+      "maximum": 127,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "device_id",
+     "note",
+     "velocity"
+    ],
+    "type": "object"
+   },
+   "pii_class": "none",
+   "producers": [
+    "sequencer"
+   ],
+   "pubsub_topic": null,
+   "retention_class": "ephemeral",
+   "seed": "manual",
+   "shared_topic": false,
+   "status": "proposed",
+   "tickets": "",
+   "transports": "direct,mqtt",
+   "undocumented": false,
+   "version": "0.1.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.sequencer.TempoChanged",
+   "consumers": [
+    "lighting",
+    "studio-dashboard"
+   ],
+   "context": "sequencer",
+   "description": "The master tempo changed. The real-time clock goes over MIDI; the bus carries this derived event.",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "at": "2026-01-15T20:30:00Z",
+     "bpm": 92.0
+    }
+   ],
+   "key": "event:sequencer.TempoChanged",
+   "kind": "event",
+   "latency_budget_ms": 5,
+   "latency_class": "direct",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/sequencer/evt/tempo-changed",
+   "name": "TempoChanged",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:sequencer",
+   "path": "events/sequencer/TempoChanged.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "at": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "bpm": {
+      "maximum": 300,
+      "minimum": 20,
+      "type": "number"
+     }
+    },
+    "required": [
+     "bpm",
+     "at"
+    ],
+    "type": "object"
+   },
+   "pii_class": "none",
+   "producers": [
+    "sequencer"
+   ],
+   "pubsub_topic": null,
+   "retention_class": "ephemeral",
+   "seed": "manual",
+   "shared_topic": false,
+   "status": "implemented",
+   "tickets": "",
+   "transports": "direct,mqtt",
+   "undocumented": false,
+   "version": "1.0.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.session.RecordingStarted",
+   "consumers": [
+    "studio-dashboard",
+    "session-log",
+    "lighting"
+   ],
+   "context": "session",
+   "description": "The recorder armed the selected tracks and began writing a take.",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "session_id": "ses-20260115-a1",
+     "started_at": "2026-01-15T20:30:00Z",
+     "take": 3,
+     "tracks": 8
+    }
+   ],
+   "key": "event:session.RecordingStarted",
+   "kind": "event",
+   "latency_budget_ms": null,
+   "latency_class": "routed",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/recorder/evt/recording-started",
+   "name": "RecordingStarted",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:recorder",
+   "path": "events/session/RecordingStarted.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "session_id": {
+      "pattern": "^ses-[0-9]{8}-[a-z0-9]+$",
+      "type": "string"
+     },
+     "started_at": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "take": {
+      "minimum": 1,
+      "type": "integer"
+     },
+     "tracks": {
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "session_id",
+     "take",
+     "tracks",
+     "started_at"
+    ],
+    "type": "object"
+   },
+   "pii_class": "none",
+   "producers": [
+    "recorder"
+   ],
+   "pubsub_topic": "acme-recorder-evt",
+   "retention_class": "days-365",
+   "seed": "manual",
+   "shared_topic": false,
+   "status": "live",
+   "tickets": "DESIGN-002",
+   "transports": "mqtt,pubsub",
+   "undocumented": false,
+   "version": "1.0.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.session.RecordingStopped",
+   "consumers": [
+    "studio-dashboard",
+    "session-log",
+    "lighting"
+   ],
+   "context": "session",
+   "description": "The recorder stopped writing a take; carries its length and whether any input clipped.",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "clipped": false,
+     "duration_s": 214.6,
+     "session_id": "ses-20260115-a1",
+     "take": 3
+    }
+   ],
+   "key": "event:session.RecordingStopped",
+   "kind": "event",
+   "latency_budget_ms": null,
+   "latency_class": "routed",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/recorder/evt/recording-stopped",
+   "name": "RecordingStopped",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:recorder",
+   "path": "events/session/RecordingStopped.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "clipped": {
+      "type": "boolean"
+     },
+     "duration_s": {
+      "minimum": 0,
+      "type": "number"
+     },
+     "session_id": {
+      "pattern": "^ses-[0-9]{8}-[a-z0-9]+$",
+      "type": "string"
+     },
+     "take": {
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "session_id",
+     "take",
+     "duration_s",
+     "clipped"
+    ],
+    "type": "object"
+   },
+   "pii_class": "none",
+   "producers": [
+    "recorder"
+   ],
+   "pubsub_topic": "acme-recorder-evt",
+   "retention_class": "days-365",
+   "seed": "manual",
+   "shared_topic": false,
+   "status": "live",
+   "tickets": "DESIGN-002",
+   "transports": "mqtt,pubsub",
+   "undocumented": false,
+   "version": "1.0.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.session.SessionNoteAdded",
+   "consumers": [
+    "search-index"
+   ],
+   "context": "session",
+   "description": "Someone wrote a free-text note against a session (lyrics idea, mic position, what to fix).",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "at": "2026-01-15T20:30:00Z",
+     "author_id": "u-01",
+     "session_id": "ses-20260115-a1",
+     "text": "Move the SM7B closer on the next vocal take."
+    }
+   ],
+   "key": "event:session.SessionNoteAdded",
+   "kind": "event",
+   "latency_budget_ms": null,
+   "latency_class": "routed",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/session-log/evt/session-note-added",
+   "name": "SessionNoteAdded",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:session-log",
+   "path": "events/session/SessionNoteAdded.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "at": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "author_id": {
+      "type": "string"
+     },
+     "session_id": {
+      "pattern": "^ses-[0-9]{8}-[a-z0-9]+$",
+      "type": "string"
+     },
+     "text": {
+      "maxLength": 2000,
+      "type": "string"
+     }
+    },
+    "required": [
+     "session_id",
+     "text",
+     "at"
+    ],
+    "type": "object"
+   },
+   "pii_class": "personal",
+   "producers": [
+    "session-log"
+   ],
+   "pubsub_topic": null,
+   "retention_class": "days-365",
+   "seed": "manual",
+   "shared_topic": false,
+   "status": "proposed",
+   "tickets": "DESIGN-007",
+   "transports": "mqtt",
+   "undocumented": false,
+   "version": "0.1.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.session.TakeExported",
+   "consumers": [],
+   "context": "session",
+   "description": "Older event for a take written to disk. Replaced by TakeSaved, which carries a checksum.",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "path": "sessions/ses-20260115-a1/take-03.wav",
+     "session_id": "ses-20260115-a1",
+     "take": 3
+    }
+   ],
+   "key": "event:session.TakeExported",
+   "kind": "event",
+   "latency_budget_ms": null,
+   "latency_class": "routed",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/recorder/evt/take-exported",
+   "name": "TakeExported",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:recorder",
+   "path": "events/session/TakeExported.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "session_id": {
+      "pattern": "^ses-[0-9]{8}-[a-z0-9]+$",
+      "type": "string"
+     },
+     "take": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "session_id",
+     "take",
+     "path"
+    ],
+    "type": "object"
+   },
+   "pii_class": "internal",
+   "producers": [
+    "recorder"
+   ],
+   "pubsub_topic": null,
+   "retention_class": "days-30",
+   "seed": "manual",
+   "shared_topic": false,
+   "status": "deprecated",
+   "tickets": "",
+   "transports": "mqtt",
+   "undocumented": false,
+   "version": "1.2.0"
+  },
+  {
+   "canonical_topic": null,
+   "ce_type": "acme.session.TakeSaved",
+   "consumers": [
+    "backup",
+    "library",
+    "session-log"
+   ],
+   "context": "session",
+   "description": "A finished take was written to storage and checksummed. v2 added sample_rate and made sha256 required.",
+   "envelope": "cloudevents-v1",
+   "examples": [
+    {
+     "path": "sessions/ses-20260115-a1/take-03.wav",
+     "sample_rate": 48000,
+     "session_id": "ses-20260115-a1",
+     "sha256": "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+     "size_bytes": 247194624,
+     "take": 3
+    }
+   ],
+   "key": "event:session.TakeSaved",
+   "kind": "event",
+   "latency_budget_ms": null,
+   "latency_class": "routed",
+   "mqtt_convention": "canonical",
+   "mqtt_topic": "acme/recorder/evt/take-saved",
+   "name": "TakeSaved",
+   "observed_count": null,
+   "observed_last_seen": null,
+   "owner": "repo:recorder",
+   "path": "events/session/TakeSaved.yaml",
+   "payload_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "sample_rate": {
+      "enum": [
+       44100,
+       48000,
+       96000
+      ]
+     },
+     "session_id": {
+      "pattern": "^ses-[0-9]{8}-[a-z0-9]+$",
+      "type": "string"
+     },
+     "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+     },
+     "size_bytes": {
+      "minimum": 0,
+      "type": "integer"
+     },
+     "take": {
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "session_id",
+     "take",
+     "path",
+     "size_bytes",
+     "sha256",
+     "sample_rate"
+    ],
+    "type": "object"
+   },
+   "pii_class": "internal",
+   "producers": [
+    "recorder"
+   ],
+   "pubsub_topic": "acme-recorder-evt",
+   "retention_class": "forever",
+   "seed": "manual",
+   "shared_topic": false,
+   "status": "live",
+   "tickets": "DESIGN-002,DESIGN-005",
+   "transports": "mqtt,pubsub",
+   "undocumented": false,
+   "version": "2.0.0"
+  }
+ ],
+ "format": 1,
+ "org": "acme"
+}

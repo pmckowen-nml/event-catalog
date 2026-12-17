@@ -1,0 +1,56 @@
+name: PadTriggered
+kind: event
+version: 0.1.0
+status: proposed
+description: A drum pad fired on a sampler. The note travels over MIDI; the bus gets a copy for logging and visuals.
+context: sequencer
+owner: repo:sequencer
+transports:
+  mqtt:
+    topic: acme/sequencer/evt/pad-triggered
+    convention: canonical
+    qos: 0
+  direct:
+    protocol: midi
+    note: note-on to the sampler; never waits on the broker
+envelope: cloudevents-v1
+latency_class: direct
+latency_budget_ms: 5
+retention:
+  class: ephemeral
+pii_class: none
+producers:
+- sequencer
+consumers:
+- lighting
+payload_schema:
+  type: object
+  required:
+  - device_id
+  - note
+  - velocity
+  properties:
+    device_id:
+      type: string
+    note:
+      type: integer
+      minimum: 0
+      maximum: 127
+    velocity:
+      type: integer
+      minimum: 1
+      maximum: 127
+    bank:
+      type: string
+      pattern: ^[A-J]$
+  additionalProperties: false
+examples:
+- payload:
+    device_id: sampler-1
+    note: 72
+    velocity: 110
+    bank: D
+  origin: synthetic
+source:
+  seed: manual
+  tickets: []

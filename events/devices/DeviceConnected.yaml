@@ -1,0 +1,58 @@
+name: DeviceConnected
+kind: event
+version: 1.0.0
+status: live
+description: A USB or network audio/MIDI device appeared on the studio PC.
+context: devices
+owner: repo:device-hub
+transports:
+  mqtt:
+    topic: acme/device-hub/evt/presence
+    convention: canonical
+    qos: 1
+    shared_topic: true
+envelope: cloudevents-v1
+latency_class: resident
+latency_budget_ms: 1000
+retention:
+  class: days-30
+pii_class: internal
+producers:
+- device-hub
+consumers:
+- recorder
+- studio-dashboard
+payload_schema:
+  type: object
+  required:
+  - device_id
+  - kind
+  - port
+  - at
+  properties:
+    device_id: &id001
+      type: string
+    kind:
+      enum:
+      - audio-interface
+      - midi-controller
+      - sampler
+      - camera
+    vendor: *id001
+    port: *id001
+    at:
+      type: string
+      format: date-time
+  additionalProperties: false
+examples:
+- payload:
+    device_id: scarlett-18i20
+    kind: audio-interface
+    vendor: Focusrite
+    port: usb-3-2
+    at: '2026-01-15T20:30:00Z'
+  origin: synthetic
+source:
+  seed: manual
+  tickets:
+  - DESIGN-001

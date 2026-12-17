@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/event-catalog/meta/envelope.schema.json",
+  "title": "Event envelope (CloudEvents 1.0 structured JSON, plus tracing extensions)",
+  "type": "object",
+  "required": ["specversion", "id", "source", "type", "time", "schema_version", "data"],
+  "properties": {
+    "specversion": {"const": "1.0"},
+    "id": {"type": "string", "minLength": 8, "description": "Idempotency key; consumers dedupe on (source, id)."},
+    "source": {"type": "string", "minLength": 1, "description": "Producer URI, e.g. acme://recorder@studio-pc"},
+    "type": {"type": "string", "pattern": "^[a-z][a-z0-9-]*\\.[a-z0-9-]+\\.[A-Z][A-Za-z0-9]+$",
+             "description": "<org>.<context>.<EventName>"},
+    "time": {"type": "string", "format": "date-time"},
+    "schema_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "datacontenttype": {"const": "application/json"},
+    "subject": {"type": "string"},
+    "correlation_id": {"type": "string"},
+    "causation_id": {"type": "string"},
+    "run_id": {"type": "string"},
+    "step_id": {"type": "string"},
+    "data": {}
+  }
+}

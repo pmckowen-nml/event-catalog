@@ -1,0 +1,57 @@
+name: RecordingStopped
+kind: event
+version: 1.0.0
+status: live
+description: The recorder stopped writing a take; carries its length and whether any input clipped.
+context: session
+owner: repo:recorder
+transports:
+  mqtt:
+    topic: acme/recorder/evt/recording-stopped
+    convention: canonical
+    qos: 1
+  pubsub:
+    topic: acme-recorder-evt
+    via: bridge-upstream
+envelope: cloudevents-v1
+latency_class: routed
+retention:
+  class: days-365
+pii_class: none
+producers:
+- recorder
+consumers:
+- studio-dashboard
+- session-log
+- lighting
+payload_schema:
+  type: object
+  required:
+  - session_id
+  - take
+  - duration_s
+  - clipped
+  properties:
+    session_id:
+      type: string
+      pattern: ^ses-[0-9]{8}-[a-z0-9]+$
+    take:
+      type: integer
+      minimum: 1
+    duration_s:
+      type: number
+      minimum: 0
+    clipped:
+      type: boolean
+  additionalProperties: false
+examples:
+- payload:
+    session_id: ses-20260115-a1
+    take: 3
+    duration_s: 214.6
+    clipped: false
+  origin: synthetic
+source:
+  seed: manual
+  tickets:
+  - DESIGN-002

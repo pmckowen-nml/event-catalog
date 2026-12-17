@@ -1,0 +1,59 @@
+name: SampleImported
+kind: event
+version: 1.0.0
+status: live
+description: A new audio sample entered the library, with its analysed tempo and key.
+context: library
+owner: repo:library
+transports:
+  mqtt:
+    topic: acme/library/evt/sample-imported
+    convention: canonical
+    qos: 1
+  pubsub:
+    topic: acme-library-evt
+    via: bridge-upstream
+envelope: cloudevents-v1
+latency_class: routed
+retention:
+  class: forever
+pii_class: none
+producers:
+- library
+consumers:
+- search-index
+- studio-dashboard
+payload_schema:
+  type: object
+  required:
+  - sample_id
+  - duration_s
+  - tags
+  properties:
+    sample_id: &id001
+      type: string
+    duration_s:
+      type: number
+      minimum: 0
+    bpm:
+      type: number
+    musical_key:
+      type: string
+      pattern: ^[A-G](#|b)?m?$
+    tags:
+      type: array
+      items: *id001
+  additionalProperties: false
+examples:
+- payload:
+    sample_id: smp-8812
+    duration_s: 2.4
+    bpm: 92
+    musical_key: Cm
+    tags:
+    - drums
+    - break
+  origin: synthetic
+source:
+  seed: manual
+  tickets: []

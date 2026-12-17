@@ -1,0 +1,3 @@
+pyyaml>=6
+jsonschema>=4.18
+paho-mqtt>=1.6

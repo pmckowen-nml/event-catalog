@@ -1,0 +1,48 @@
+name: TempoChanged
+kind: event
+version: 1.0.0
+status: implemented
+description: The master tempo changed. The real-time clock goes over MIDI; the bus carries this derived event.
+context: sequencer
+owner: repo:sequencer
+transports:
+  mqtt:
+    topic: acme/sequencer/evt/tempo-changed
+    convention: canonical
+    qos: 1
+  direct:
+    protocol: midi-clock
+    note: 24 PPQN clock to every synced device
+envelope: cloudevents-v1
+latency_class: direct
+latency_budget_ms: 5
+retention:
+  class: ephemeral
+pii_class: none
+producers:
+- sequencer
+consumers:
+- lighting
+- studio-dashboard
+payload_schema:
+  type: object
+  required:
+  - bpm
+  - at
+  properties:
+    bpm:
+      type: number
+      minimum: 20
+      maximum: 300
+    at:
+      type: string
+      format: date-time
+  additionalProperties: false
+examples:
+- payload:
+    bpm: 92.0
+    at: '2026-01-15T20:30:00Z'
+  origin: synthetic
+source:
+  seed: manual
+  tickets: []

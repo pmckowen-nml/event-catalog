@@ -1,0 +1,56 @@
+name: StartRecording
+kind: command
+version: 1.0.0
+status: implemented
+description: Ask the recorder to arm tracks and start a new take.
+context: session
+owner: repo:recorder
+transports:
+  mqtt:
+    topic: acme/recorder/cmd/start-recording
+    convention: canonical
+    qos: 1
+envelope: cloudevents-v1
+latency_class: resident
+latency_budget_ms: 300
+retention:
+  class: days-30
+pii_class: none
+producers:
+- control-surface
+- studio-dashboard
+consumers:
+- recorder
+payload_schema:
+  type: object
+  required:
+  - session_id
+  - tracks
+  properties:
+    session_id:
+      type: string
+      pattern: ^ses-[0-9]{8}-[a-z0-9]+$
+    tracks:
+      type: array
+      minItems: 1
+      items:
+        type: integer
+        minimum: 1
+    count_in_bars:
+      type: integer
+      minimum: 0
+      maximum: 4
+  additionalProperties: false
+examples:
+- payload:
+    session_id: ses-20260115-a1
+    tracks:
+    - 1
+    - 2
+    - 3
+    count_in_bars: 1
+  origin: synthetic
+source:
+  seed: manual
+  tickets:
+  - DESIGN-002

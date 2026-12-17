@@ -1,0 +1,70 @@
+name: TakeSaved
+kind: event
+version: 2.0.0
+status: live
+description: A finished take was written to storage and checksummed. v2 added sample_rate and made sha256 required.
+context: session
+owner: repo:recorder
+transports:
+  mqtt:
+    topic: acme/recorder/evt/take-saved
+    convention: canonical
+    qos: 1
+  pubsub:
+    topic: acme-recorder-evt
+    via: native
+envelope: cloudevents-v1
+latency_class: routed
+retention:
+  class: forever
+pii_class: internal
+producers:
+- recorder
+consumers:
+- backup
+- library
+- session-log
+payload_schema:
+  type: object
+  required:
+  - session_id
+  - take
+  - path
+  - size_bytes
+  - sha256
+  - sample_rate
+  properties:
+    session_id:
+      type: string
+      pattern: ^ses-[0-9]{8}-[a-z0-9]+$
+    take:
+      type: integer
+      minimum: 1
+    path:
+      type: string
+    size_bytes:
+      type: integer
+      minimum: 0
+    sha256:
+      type: string
+      pattern: ^[0-9a-f]{64}$
+    sample_rate:
+      enum:
+      - 44100
+      - 48000
+      - 96000
+  additionalProperties: false
+examples:
+- payload:
+    session_id: ses-20260115-a1
+    take: 3
+    path: sessions/ses-20260115-a1/take-03.wav
+    size_bytes: 247194624
+    sha256: 9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f
+    sample_rate: 48000
+  origin: synthetic
+source:
+  seed: manual
+  tickets:
+  - DESIGN-002
+  - DESIGN-005

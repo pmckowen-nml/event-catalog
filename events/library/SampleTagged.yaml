@@ -1,0 +1,47 @@
+name: SampleTagged
+kind: event
+version: 1.0.0
+status: implemented
+description: Tags were added to or removed from a library sample.
+context: library
+owner: repo:library
+transports:
+  mqtt:
+    topic: acme/library/evt/sample-tagged
+    convention: canonical
+    qos: 1
+envelope: cloudevents-v1
+latency_class: routed
+retention:
+  class: days-365
+pii_class: none
+producers:
+- library
+consumers:
+- search-index
+payload_schema:
+  type: object
+  required:
+  - sample_id
+  - added
+  - removed
+  properties:
+    sample_id: &id001
+      type: string
+    added:
+      type: array
+      items: *id001
+    removed:
+      type: array
+      items: *id001
+  additionalProperties: false
+examples:
+- payload:
+    sample_id: smp-8812
+    added:
+    - vinyl
+    removed: []
+  origin: synthetic
+source:
+  seed: manual
+  tickets: []

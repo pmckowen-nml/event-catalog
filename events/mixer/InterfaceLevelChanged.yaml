@@ -1,0 +1,56 @@
+name: InterfaceLevelChanged
+kind: event
+version: 1.0.0
+status: implemented
+description: An input or output level on the audio interface changed (software write or reconciler).
+context: mixer
+owner: repo:mixer
+transports:
+  mqtt:
+    topic: acme/mixer/evt/interface-level-changed
+    convention: canonical
+    qos: 1
+    retained: true
+envelope: cloudevents-v1
+latency_class: resident
+latency_budget_ms: 500
+retention:
+  class: retained-state
+  note: Retained so a new subscriber sees the current level immediately.
+pii_class: none
+producers:
+- mixer
+consumers:
+- studio-dashboard
+- level-reconciler
+payload_schema:
+  type: object
+  required:
+  - interface
+  - channel
+  - level_db
+  properties:
+    interface:
+      type: string
+    channel:
+      type: integer
+      minimum: 1
+    level_db:
+      type: number
+      maximum: 12
+    set_by:
+      enum:
+      - user
+      - reconciler
+      - automation
+  additionalProperties: false
+examples:
+- payload:
+    interface: scarlett-18i20
+    channel: 1
+    level_db: -12.0
+    set_by: reconciler
+  origin: synthetic
+source:
+  seed: manual
+  tickets: []

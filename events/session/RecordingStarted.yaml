@@ -1,0 +1,58 @@
+name: RecordingStarted
+kind: event
+version: 1.0.0
+status: live
+description: The recorder armed the selected tracks and began writing a take.
+context: session
+owner: repo:recorder
+transports:
+  mqtt:
+    topic: acme/recorder/evt/recording-started
+    convention: canonical
+    qos: 1
+  pubsub:
+    topic: acme-recorder-evt
+    via: bridge-upstream
+envelope: cloudevents-v1
+latency_class: routed
+retention:
+  class: days-365
+pii_class: none
+producers:
+- recorder
+consumers:
+- studio-dashboard
+- session-log
+- lighting
+payload_schema:
+  type: object
+  required:
+  - session_id
+  - take
+  - tracks
+  - started_at
+  properties:
+    session_id:
+      type: string
+      pattern: ^ses-[0-9]{8}-[a-z0-9]+$
+    take:
+      type: integer
+      minimum: 1
+    tracks:
+      type: integer
+      minimum: 1
+    started_at:
+      type: string
+      format: date-time
+  additionalProperties: false
+examples:
+- payload:
+    session_id: ses-20260115-a1
+    take: 3
+    tracks: 8
+    started_at: '2026-01-15T20:30:00Z'
+  origin: synthetic
+source:
+  seed: manual
+  tickets:
+  - DESIGN-002

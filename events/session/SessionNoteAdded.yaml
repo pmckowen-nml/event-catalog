@@ -1,0 +1,51 @@
+name: SessionNoteAdded
+kind: event
+version: 0.1.0
+status: proposed
+description: Someone wrote a free-text note against a session (lyrics idea, mic position, what to fix).
+context: session
+owner: repo:session-log
+transports:
+  mqtt:
+    topic: acme/session-log/evt/session-note-added
+    convention: canonical
+    qos: 1
+envelope: cloudevents-v1
+latency_class: routed
+retention:
+  class: days-365
+pii_class: personal
+producers:
+- session-log
+consumers:
+- search-index
+payload_schema:
+  type: object
+  required:
+  - session_id
+  - text
+  - at
+  properties:
+    session_id:
+      type: string
+      pattern: ^ses-[0-9]{8}-[a-z0-9]+$
+    author_id:
+      type: string
+    text:
+      type: string
+      maxLength: 2000
+    at:
+      type: string
+      format: date-time
+  additionalProperties: false
+examples:
+- payload:
+    session_id: ses-20260115-a1
+    author_id: u-01
+    text: Move the SM7B closer on the next vocal take.
+    at: '2026-01-15T20:30:00Z'
+  origin: synthetic
+source:
+  seed: manual
+  tickets:
+  - DESIGN-007

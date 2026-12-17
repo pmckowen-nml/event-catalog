@@ -1,0 +1,771 @@
+asyncapi: 3.0.0
+info:
+  title: Acme Studio event catalog
+  version: 1.0.0
+  description: 'Generated from the event catalog; do not edit. Canonical MQTT -> Pub/Sub mapping: `acme/<svc>/evt/<event>`
+    -> Pub/Sub topic `acme-<svc>-evt` with attribute `mqtt_topic`; commands stay on the local broker unless an entry declares
+    transports.pubsub.'
+servers:
+  local:
+    host: localhost:1883
+    protocol: mqtt
+    description: Local Mosquitto broker used for development
+channels:
+  acme_library_cmd_import-sample:
+    address: acme/library/cmd/import-sample
+    messages:
+      library.ImportSample:
+        $ref: '#/components/messages/library.ImportSample'
+  acme_mixer_cmd_set-interface-level:
+    address: acme/mixer/cmd/set-interface-level
+    messages:
+      mixer.SetInterfaceLevel:
+        $ref: '#/components/messages/mixer.SetInterfaceLevel'
+  acme_recorder_cmd_start-recording:
+    address: acme/recorder/cmd/start-recording
+    messages:
+      session.StartRecording:
+        $ref: '#/components/messages/session.StartRecording'
+  acme_recorder_cmd_stop-recording:
+    address: acme/recorder/cmd/stop-recording
+    messages:
+      session.StopRecording:
+        $ref: '#/components/messages/session.StopRecording'
+  acme_device-hub_evt_presence:
+    address: acme/device-hub/evt/presence
+    messages:
+      devices.DeviceConnected:
+        $ref: '#/components/messages/devices.DeviceConnected'
+      devices.DeviceDisconnected:
+        $ref: '#/components/messages/devices.DeviceDisconnected'
+  acme_library_evt_sample-imported:
+    address: acme/library/evt/sample-imported
+    messages:
+      library.SampleImported:
+        $ref: '#/components/messages/library.SampleImported'
+  acme_library_evt_sample-tagged:
+    address: acme/library/evt/sample-tagged
+    messages:
+      library.SampleTagged:
+        $ref: '#/components/messages/library.SampleTagged'
+  acme_mixer_evt_interface-level-changed:
+    address: acme/mixer/evt/interface-level-changed
+    messages:
+      mixer.InterfaceLevelChanged:
+        $ref: '#/components/messages/mixer.InterfaceLevelChanged'
+  studio_meters_channel:
+    address: studio/meters/{channel}
+    messages:
+      mixer.MeterReading:
+        $ref: '#/components/messages/mixer.MeterReading'
+  acme_sequencer_evt_pad-triggered:
+    address: acme/sequencer/evt/pad-triggered
+    messages:
+      sequencer.PadTriggered:
+        $ref: '#/components/messages/sequencer.PadTriggered'
+  acme_sequencer_evt_tempo-changed:
+    address: acme/sequencer/evt/tempo-changed
+    messages:
+      sequencer.TempoChanged:
+        $ref: '#/components/messages/sequencer.TempoChanged'
+  acme_recorder_evt_recording-started:
+    address: acme/recorder/evt/recording-started
+    messages:
+      session.RecordingStarted:
+        $ref: '#/components/messages/session.RecordingStarted'
+  acme_recorder_evt_recording-stopped:
+    address: acme/recorder/evt/recording-stopped
+    messages:
+      session.RecordingStopped:
+        $ref: '#/components/messages/session.RecordingStopped'
+  acme_session-log_evt_session-note-added:
+    address: acme/session-log/evt/session-note-added
+    messages:
+      session.SessionNoteAdded:
+        $ref: '#/components/messages/session.SessionNoteAdded'
+  acme_recorder_evt_take-exported:
+    address: acme/recorder/evt/take-exported
+    messages:
+      session.TakeExported:
+        $ref: '#/components/messages/session.TakeExported'
+  acme_recorder_evt_take-saved:
+    address: acme/recorder/evt/take-saved
+    messages:
+      session.TakeSaved:
+        $ref: '#/components/messages/session.TakeSaved'
+operations:
+  command.library.ImportSample:
+    action: receive
+    channel:
+      $ref: '#/channels/acme_library_cmd_import-sample'
+    messages:
+    - $ref: '#/channels/acme_library_cmd_import-sample/messages/library.ImportSample'
+  command.mixer.SetInterfaceLevel:
+    action: receive
+    channel:
+      $ref: '#/channels/acme_mixer_cmd_set-interface-level'
+    messages:
+    - $ref: '#/channels/acme_mixer_cmd_set-interface-level/messages/mixer.SetInterfaceLevel'
+  command.session.StartRecording:
+    action: receive
+    channel:
+      $ref: '#/channels/acme_recorder_cmd_start-recording'
+    messages:
+    - $ref: '#/channels/acme_recorder_cmd_start-recording/messages/session.StartRecording'
+  command.session.StopRecording:
+    action: receive
+    channel:
+      $ref: '#/channels/acme_recorder_cmd_stop-recording'
+    messages:
+    - $ref: '#/channels/acme_recorder_cmd_stop-recording/messages/session.StopRecording'
+  event.devices.DeviceConnected:
+    action: send
+    channel:
+      $ref: '#/channels/acme_device-hub_evt_presence'
+    messages:
+    - $ref: '#/channels/acme_device-hub_evt_presence/messages/devices.DeviceConnected'
+  event.devices.DeviceDisconnected:
+    action: send
+    channel:
+      $ref: '#/channels/acme_device-hub_evt_presence'
+    messages:
+    - $ref: '#/channels/acme_device-hub_evt_presence/messages/devices.DeviceDisconnected'
+  event.library.SampleImported:
+    action: send
+    channel:
+      $ref: '#/channels/acme_library_evt_sample-imported'
+    messages:
+    - $ref: '#/channels/acme_library_evt_sample-imported/messages/library.SampleImported'
+  event.library.SampleTagged:
+    action: send
+    channel:
+      $ref: '#/channels/acme_library_evt_sample-tagged'
+    messages:
+    - $ref: '#/channels/acme_library_evt_sample-tagged/messages/library.SampleTagged'
+  event.mixer.InterfaceLevelChanged:
+    action: send
+    channel:
+      $ref: '#/channels/acme_mixer_evt_interface-level-changed'
+    messages:
+    - $ref: '#/channels/acme_mixer_evt_interface-level-changed/messages/mixer.InterfaceLevelChanged'
+  event.mixer.MeterReading:
+    action: send
+    channel:
+      $ref: '#/channels/studio_meters_channel'
+    messages:
+    - $ref: '#/channels/studio_meters_channel/messages/mixer.MeterReading'
+  event.sequencer.PadTriggered:
+    action: send
+    channel:
+      $ref: '#/channels/acme_sequencer_evt_pad-triggered'
+    messages:
+    - $ref: '#/channels/acme_sequencer_evt_pad-triggered/messages/sequencer.PadTriggered'
+  event.sequencer.TempoChanged:
+    action: send
+    channel:
+      $ref: '#/channels/acme_sequencer_evt_tempo-changed'
+    messages:
+    - $ref: '#/channels/acme_sequencer_evt_tempo-changed/messages/sequencer.TempoChanged'
+  event.session.RecordingStarted:
+    action: send
+    channel:
+      $ref: '#/channels/acme_recorder_evt_recording-started'
+    messages:
+    - $ref: '#/channels/acme_recorder_evt_recording-started/messages/session.RecordingStarted'
+  event.session.RecordingStopped:
+    action: send
+    channel:
+      $ref: '#/channels/acme_recorder_evt_recording-stopped'
+    messages:
+    - $ref: '#/channels/acme_recorder_evt_recording-stopped/messages/session.RecordingStopped'
+  event.session.SessionNoteAdded:
+    action: send
+    channel:
+      $ref: '#/channels/acme_session-log_evt_session-note-added'
+    messages:
+    - $ref: '#/channels/acme_session-log_evt_session-note-added/messages/session.SessionNoteAdded'
+  event.session.TakeExported:
+    action: send
+    channel:
+      $ref: '#/channels/acme_recorder_evt_take-exported'
+    messages:
+    - $ref: '#/channels/acme_recorder_evt_take-exported/messages/session.TakeExported'
+  event.session.TakeSaved:
+    action: send
+    channel:
+      $ref: '#/channels/acme_recorder_evt_take-saved'
+    messages:
+    - $ref: '#/channels/acme_recorder_evt_take-saved/messages/session.TakeSaved'
+components:
+  messages:
+    library.ImportSample:
+      name: ImportSample
+      title: ImportSample
+      summary: Ask the library to import and analyse an audio file.
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - path
+        properties:
+          path: &id001
+            type: string
+          tags:
+            type: array
+            items: *id001
+        additionalProperties: false
+      examples:
+      - payload:
+          path: sessions/ses-20260115-a1/take-03.wav
+          tags:
+          - vocal
+      x-status: proposed
+      x-version: 0.1.0
+      x-envelope: cloudevents-v1
+      x-pii-class: internal
+      x-latency-class: routed
+    mixer.SetInterfaceLevel:
+      name: SetInterfaceLevel
+      title: SetInterfaceLevel
+      summary: Set one channel's level on the audio interface; the mixer answers with InterfaceLevelChanged.
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - interface
+        - channel
+        - level_db
+        properties:
+          interface:
+            type: string
+          channel:
+            type: integer
+            minimum: 1
+          level_db:
+            type: number
+            maximum: 12
+        additionalProperties: false
+      examples:
+      - payload:
+          interface: scarlett-18i20
+          channel: 1
+          level_db: -12.0
+      x-status: implemented
+      x-version: 1.0.0
+      x-envelope: cloudevents-v1
+      x-pii-class: none
+      x-latency-class: inline
+    session.StartRecording:
+      name: StartRecording
+      title: StartRecording
+      summary: Ask the recorder to arm tracks and start a new take.
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - session_id
+        - tracks
+        properties:
+          session_id:
+            type: string
+            pattern: ^ses-[0-9]{8}-[a-z0-9]+$
+          tracks:
+            type: array
+            minItems: 1
+            items:
+              type: integer
+              minimum: 1
+          count_in_bars:
+            type: integer
+            minimum: 0
+            maximum: 4
+        additionalProperties: false
+      examples:
+      - payload:
+          session_id: ses-20260115-a1
+          tracks:
+          - 1
+          - 2
+          - 3
+          count_in_bars: 1
+      x-status: implemented
+      x-version: 1.0.0
+      x-envelope: cloudevents-v1
+      x-pii-class: none
+      x-latency-class: resident
+    session.StopRecording:
+      name: StopRecording
+      title: StopRecording
+      summary: Ask the recorder to stop the current take.
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - session_id
+        properties:
+          session_id:
+            type: string
+            pattern: ^ses-[0-9]{8}-[a-z0-9]+$
+        additionalProperties: false
+      examples:
+      - payload:
+          session_id: ses-20260115-a1
+      x-status: implemented
+      x-version: 1.0.0
+      x-envelope: cloudevents-v1
+      x-pii-class: none
+      x-latency-class: resident
+    devices.DeviceConnected:
+      name: DeviceConnected
+      title: DeviceConnected
+      summary: A USB or network audio/MIDI device appeared on the studio PC.
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - device_id
+        - kind
+        - port
+        - at
+        properties:
+          device_id: &id002
+            type: string
+          kind:
+            enum:
+            - audio-interface
+            - midi-controller
+            - sampler
+            - camera
+          vendor: *id002
+          port: *id002
+          at:
+            type: string
+            format: date-time
+        additionalProperties: false
+      examples:
+      - payload:
+          device_id: scarlett-18i20
+          kind: audio-interface
+          vendor: Focusrite
+          port: usb-3-2
+          at: '2026-01-15T20:30:00Z'
+      x-status: live
+      x-version: 1.0.0
+      x-envelope: cloudevents-v1
+      x-pii-class: internal
+      x-latency-class: resident
+    devices.DeviceDisconnected:
+      name: DeviceDisconnected
+      title: DeviceDisconnected
+      summary: A previously connected device went away (unplugged, powered off or crashed).
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - device_id
+        - at
+        properties:
+          device_id:
+            type: string
+          reason:
+            enum:
+            - unplugged
+            - powered-off
+            - error
+          at:
+            type: string
+            format: date-time
+        additionalProperties: false
+      examples:
+      - payload:
+          device_id: scarlett-18i20
+          reason: unplugged
+          at: '2026-01-15T20:30:00Z'
+      x-status: live
+      x-version: 1.0.0
+      x-envelope: cloudevents-v1
+      x-pii-class: internal
+      x-latency-class: resident
+    library.SampleImported:
+      name: SampleImported
+      title: SampleImported
+      summary: A new audio sample entered the library, with its analysed tempo and key.
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - sample_id
+        - duration_s
+        - tags
+        properties:
+          sample_id: &id003
+            type: string
+          duration_s:
+            type: number
+            minimum: 0
+          bpm:
+            type: number
+          musical_key:
+            type: string
+            pattern: ^[A-G](#|b)?m?$
+          tags:
+            type: array
+            items: *id003
+        additionalProperties: false
+      examples:
+      - payload:
+          sample_id: smp-8812
+          duration_s: 2.4
+          bpm: 92
+          musical_key: Cm
+          tags:
+          - drums
+          - break
+      x-status: live
+      x-version: 1.0.0
+      x-envelope: cloudevents-v1
+      x-pii-class: none
+      x-latency-class: routed
+    library.SampleTagged:
+      name: SampleTagged
+      title: SampleTagged
+      summary: Tags were added to or removed from a library sample.
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - sample_id
+        - added
+        - removed
+        properties:
+          sample_id: &id004
+            type: string
+          added:
+            type: array
+            items: *id004
+          removed:
+            type: array
+            items: *id004
+        additionalProperties: false
+      examples:
+      - payload:
+          sample_id: smp-8812
+          added:
+          - vinyl
+          removed: []
+      x-status: implemented
+      x-version: 1.0.0
+      x-envelope: cloudevents-v1
+      x-pii-class: none
+      x-latency-class: routed
+    mixer.InterfaceLevelChanged:
+      name: InterfaceLevelChanged
+      title: InterfaceLevelChanged
+      summary: An input or output level on the audio interface changed (software write or reconciler).
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - interface
+        - channel
+        - level_db
+        properties:
+          interface:
+            type: string
+          channel:
+            type: integer
+            minimum: 1
+          level_db:
+            type: number
+            maximum: 12
+          set_by:
+            enum:
+            - user
+            - reconciler
+            - automation
+        additionalProperties: false
+      examples:
+      - payload:
+          interface: scarlett-18i20
+          channel: 1
+          level_db: -12.0
+          set_by: reconciler
+      x-status: implemented
+      x-version: 1.0.0
+      x-envelope: cloudevents-v1
+      x-pii-class: none
+      x-latency-class: resident
+    mixer.MeterReading:
+      name: MeterReading
+      title: MeterReading
+      summary: Peak/RMS meter sample for one mixer channel, published ~10 times a second by older firmware.
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - peak
+        - rms
+        properties:
+          peak: &id005
+            type: number
+          rms: *id005
+      examples:
+      - payload:
+          peak: -6.2
+          rms: -18.4
+      x-status: live
+      x-version: 1.0.0
+      x-envelope: raw
+      x-pii-class: none
+      x-latency-class: resident
+    sequencer.PadTriggered:
+      name: PadTriggered
+      title: PadTriggered
+      summary: A drum pad fired on a sampler. The note travels over MIDI; the bus gets a copy for logging and visuals.
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - device_id
+        - note
+        - velocity
+        properties:
+          device_id:
+            type: string
+          note:
+            type: integer
+            minimum: 0
+            maximum: 127
+          velocity:
+            type: integer
+            minimum: 1
+            maximum: 127
+          bank:
+            type: string
+            pattern: ^[A-J]$
+        additionalProperties: false
+      examples:
+      - payload:
+          device_id: sampler-1
+          note: 72
+          velocity: 110
+          bank: D
+      x-status: proposed
+      x-version: 0.1.0
+      x-envelope: cloudevents-v1
+      x-pii-class: none
+      x-latency-class: direct
+    sequencer.TempoChanged:
+      name: TempoChanged
+      title: TempoChanged
+      summary: The master tempo changed. The real-time clock goes over MIDI; the bus carries this derived event.
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - bpm
+        - at
+        properties:
+          bpm:
+            type: number
+            minimum: 20
+            maximum: 300
+          at:
+            type: string
+            format: date-time
+        additionalProperties: false
+      examples:
+      - payload:
+          bpm: 92.0
+          at: '2026-01-15T20:30:00Z'
+      x-status: implemented
+      x-version: 1.0.0
+      x-envelope: cloudevents-v1
+      x-pii-class: none
+      x-latency-class: direct
+    session.RecordingStarted:
+      name: RecordingStarted
+      title: RecordingStarted
+      summary: The recorder armed the selected tracks and began writing a take.
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - session_id
+        - take
+        - tracks
+        - started_at
+        properties:
+          session_id:
+            type: string
+            pattern: ^ses-[0-9]{8}-[a-z0-9]+$
+          take:
+            type: integer
+            minimum: 1
+          tracks:
+            type: integer
+            minimum: 1
+          started_at:
+            type: string
+            format: date-time
+        additionalProperties: false
+      examples:
+      - payload:
+          session_id: ses-20260115-a1
+          take: 3
+          tracks: 8
+          started_at: '2026-01-15T20:30:00Z'
+      x-status: live
+      x-version: 1.0.0
+      x-envelope: cloudevents-v1
+      x-pii-class: none
+      x-latency-class: routed
+    session.RecordingStopped:
+      name: RecordingStopped
+      title: RecordingStopped
+      summary: The recorder stopped writing a take; carries its length and whether any input clipped.
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - session_id
+        - take
+        - duration_s
+        - clipped
+        properties:
+          session_id:
+            type: string
+            pattern: ^ses-[0-9]{8}-[a-z0-9]+$
+          take:
+            type: integer
+            minimum: 1
+          duration_s:
+            type: number
+            minimum: 0
+          clipped:
+            type: boolean
+        additionalProperties: false
+      examples:
+      - payload:
+          session_id: ses-20260115-a1
+          take: 3
+          duration_s: 214.6
+          clipped: false
+      x-status: live
+      x-version: 1.0.0
+      x-envelope: cloudevents-v1
+      x-pii-class: none
+      x-latency-class: routed
+    session.SessionNoteAdded:
+      name: SessionNoteAdded
+      title: SessionNoteAdded
+      summary: Someone wrote a free-text note against a session (lyrics idea, mic position, what to fix).
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - session_id
+        - text
+        - at
+        properties:
+          session_id:
+            type: string
+            pattern: ^ses-[0-9]{8}-[a-z0-9]+$
+          author_id:
+            type: string
+          text:
+            type: string
+            maxLength: 2000
+          at:
+            type: string
+            format: date-time
+        additionalProperties: false
+      examples:
+      - payload:
+          session_id: ses-20260115-a1
+          author_id: u-01
+          text: Move the SM7B closer on the next vocal take.
+          at: '2026-01-15T20:30:00Z'
+      x-status: proposed
+      x-version: 0.1.0
+      x-envelope: cloudevents-v1
+      x-pii-class: personal
+      x-latency-class: routed
+    session.TakeExported:
+      name: TakeExported
+      title: TakeExported
+      summary: Older event for a take written to disk. Replaced by TakeSaved, which carries a checksum.
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - session_id
+        - take
+        - path
+        properties:
+          session_id:
+            type: string
+            pattern: ^ses-[0-9]{8}-[a-z0-9]+$
+          take:
+            type: integer
+          path:
+            type: string
+        additionalProperties: false
+      examples:
+      - payload:
+          session_id: ses-20260115-a1
+          take: 3
+          path: sessions/ses-20260115-a1/take-03.wav
+      x-status: deprecated
+      x-version: 1.2.0
+      x-envelope: cloudevents-v1
+      x-pii-class: internal
+      x-latency-class: routed
+    session.TakeSaved:
+      name: TakeSaved
+      title: TakeSaved
+      summary: A finished take was written to storage and checksummed. v2 added sample_rate and made sha256 required.
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - session_id
+        - take
+        - path
+        - size_bytes
+        - sha256
+        - sample_rate
+        properties:
+          session_id:
+            type: string
+            pattern: ^ses-[0-9]{8}-[a-z0-9]+$
+          take:
+            type: integer
+            minimum: 1
+          path:
+            type: string
+          size_bytes:
+            type: integer
+            minimum: 0
+          sha256:
+            type: string
+            pattern: ^[0-9a-f]{64}$
+          sample_rate:
+            enum:
+            - 44100
+            - 48000
+            - 96000
+        additionalProperties: false
+      examples:
+      - payload:
+          session_id: ses-20260115-a1
+          take: 3
+          path: sessions/ses-20260115-a1/take-03.wav
+          size_bytes: 247194624
+          sha256: 9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f
+          sample_rate: 48000
+      x-status: live
+      x-version: 2.0.0
+      x-envelope: cloudevents-v1
+      x-pii-class: internal
+      x-latency-class: routed
